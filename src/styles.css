@@ -38,11 +38,18 @@
   --code-ink: #d8dce8;
   --hl-keyword: #e8a855;
   --hl-string: #89b4fa;
-  --hl-number: #f2a272;
-  --hl-comment: #717891;
+  --hl-number: #fab387;
+  --hl-comment: #7d8699;
   --hl-title: #c4b5fd;
   --hl-attr: #e5c07b;
   --hl-tag: #f38ba8;
+  --hl-type: #a6e3a1;
+  --hl-builtin: #87d7ef;
+  --hl-variable: #f5a3b8;
+  --hl-regexp: #94e2d5;
+  --hl-operator: #9aa3bf;
+  --hl-punctuation: #a9b1c9;
+  --hl-meta: #8a93ab;
 
   --shadow-1: 0 1px 2px rgba(20, 22, 34, .04), 0 10px 28px -18px rgba(20, 22, 34, .18);
   --shadow-2: 0 2px 6px rgba(20, 22, 34, .05), 0 24px 48px -24px rgba(20, 22, 34, .22);
@@ -103,11 +110,18 @@
   --code-ink: #d8dce8;
   --hl-keyword: #e8a855;
   --hl-string: #89b4fa;
-  --hl-number: #f2a272;
-  --hl-comment: #6e768f;
+  --hl-number: #fab387;
+  --hl-comment: #7d8699;
   --hl-title: #c4b5fd;
   --hl-attr: #e5c07b;
   --hl-tag: #f38ba8;
+  --hl-type: #a6e3a1;
+  --hl-builtin: #87d7ef;
+  --hl-variable: #f5a3b8;
+  --hl-regexp: #94e2d5;
+  --hl-operator: #9aa3bf;
+  --hl-punctuation: #a9b1c9;
+  --hl-meta: #8a93ab;
 
   --shadow-1: 0 1px 2px rgba(4, 6, 12, .42), 0 12px 30px -18px rgba(4, 6, 12, .72);
   --shadow-2: 0 2px 8px rgba(4, 6, 12, .48), 0 28px 56px -28px rgba(4, 6, 12, .86);
@@ -2088,16 +2102,24 @@ hr { border: 0; border-top: 1px solid var(--rule); margin: 0; }
   tab-size: 2;
 }
 
-/* highlight.js 语法配色，跟随主题令牌 */
+/* highlight.js 语法配色：代码块底色在亮暗主题下都是深色，两套主题共用这一色板。
+   全部色值按 WCAG 校验，对 #141724 背景对比度 ≥ 4.5:1（正文色 13:1）。 */
 .hljs-comment, .hljs-quote { color: var(--hl-comment); font-style: italic; }
-.hljs-keyword, .hljs-selector-tag, .hljs-literal, .hljs-doctag, .hljs-formula { color: var(--hl-keyword); }
-.hljs-string, .hljs-regexp, .hljs-addition, .hljs-attribute, .hljs-meta .hljs-string { color: var(--hl-string); }
-.hljs-number, .hljs-symbol, .hljs-bullet, .hljs-link, .hljs-selector-attr, .hljs-selector-pseudo { color: var(--hl-number); }
-.hljs-title, .hljs-title.function_, .hljs-title.class_, .hljs-section, .hljs-name { color: var(--hl-title); }
-.hljs-attr, .hljs-variable, .hljs-template-variable, .hljs-property, .hljs-params { color: var(--hl-attr); }
-.hljs-tag, .hljs-deletion, .hljs-selector-id, .hljs-selector-class { color: var(--hl-tag); }
-.hljs-type, .hljs-built_in, .hljs-class .hljs-title { color: var(--hl-attr); }
-.hljs-meta { color: var(--ink-3); }
+.hljs-keyword, .hljs-literal, .hljs-selector-tag, .hljs-selector-pseudo, .hljs-doctag, .hljs-formula { color: var(--hl-keyword); }
+.hljs-string, .hljs-code, .hljs-meta .hljs-string { color: var(--hl-string); }
+.hljs-number, .hljs-symbol, .hljs-bullet, .hljs-link, .hljs-char.escape_, .hljs-variable.constant_ { color: var(--hl-number); }
+.hljs-title, .hljs-title.function_, .hljs-title.function_.invoke__, .hljs-function, .hljs-section { color: var(--hl-title); }
+.hljs-title.class_, .hljs-type { color: var(--hl-type); }
+.hljs-built_in { color: var(--hl-builtin); }
+.hljs-variable, .hljs-template-variable, .hljs-variable.language_ { color: var(--hl-variable); }
+.hljs-attr, .hljs-attribute, .hljs-selector-attr, .hljs-property, .hljs-params { color: var(--hl-attr); }
+.hljs-tag, .hljs-name, .hljs-selector-id, .hljs-selector-class { color: var(--hl-tag); }
+.hljs-regexp { color: var(--hl-regexp); }
+.hljs-operator { color: var(--hl-operator); }
+.hljs-punctuation { color: var(--hl-punctuation); }
+.hljs-meta, .hljs-meta.prompt_ { color: var(--hl-meta); }
+.hljs-addition { color: var(--hl-type); }
+.hljs-deletion { color: var(--hl-tag); }
 .hljs-emphasis { font-style: italic; }
 .hljs-strong { font-weight: 600; }
 
