@@ -113,7 +113,7 @@ test('笔记库 API 完整流程', async (t) => {
   })
 
   await t.test('AI 写作仅 coustea 可用，并使用页面提交的密钥', async () => {
-    const input = { model: 'test-model', baseURL: '', mode: 'draft', prompt: '写一段笔记', title: '测试', context: '' }
+    const input = { model: 'test-model', baseURL: '', mode: 'auto', prompt: '写一段笔记', title: '测试', context: '' }
     assert.equal((await call('/api/ai/markdown', 'POST', input)).status, 401)
     assert.equal((await call('/api/ai/markdown', 'POST', input, state.other)).status, 403)
     assert.equal((await call('/api/ai/markdown', 'POST', { ...input, apiKey: 'submitted-key' }, state.owner)).status, 403,
@@ -123,6 +123,9 @@ test('笔记库 API 完整流程', async (t) => {
     assert.equal((await call('/api/ai/markdown', 'POST', { ...input, baseURL: 'https://127.0.0.1/v1' }, state.coustea)).status, 400)
     assert.equal((await call('/api/ai/markdown', 'POST', { ...input, baseURL: 'https://localhost./v1' }, state.coustea)).status, 400)
     assert.equal((await call('/api/ai/markdown', 'POST', input, state.coustea)).status, 400, '缺少页面提交的 API Key 应被拒绝')
+    assert.equal((await call('/api/ai/markdown', 'POST', {
+      ...input, mode: 'draft', apiKey: 'submitted-key', baseURL: 'https://notes-ai.example.test/v1',
+    }, state.coustea)).status, 400, '旧的 draft/continue 模式已下线，应被拒绝')
     const generated = await call('/api/ai/markdown', 'POST', {
       ...input, apiKey: 'submitted-key', baseURL: 'https://notes-ai.example.test/v1',
     }, state.coustea)
@@ -131,7 +134,7 @@ test('笔记库 API 完整流程', async (t) => {
   })
 
   await t.test('讯飞星火与 DeepSeek 走 OpenAI 协议均可用', async () => {
-    const base = { mode: 'draft', prompt: '写一段笔记', title: '兼容性', context: '' }
+    const base = { mode: 'auto', prompt: '写一段笔记', title: '兼容性', context: '' }
 
     // 讯飞星火：Base URL 按官方文档给的是完整端点（.../v2/chat/completions），
     // 必须被收敛成 /v2 前缀，否则 SDK 会拼出 /chat/completions/chat/completions 的 404。
@@ -733,7 +736,7 @@ test('笔记库 API 完整流程', async (t) => {
 
     // 保存系统模型后，调用 /api/ai/markdown 不再需要每次重复传 apiKey/model/baseURL
     const viaSaved = await call('/api/ai/markdown', 'POST', {
-      mode: 'draft', prompt: '写一段笔记', title: '系统模型测试', context: '',
+      mode: 'auto', prompt: '写一段笔记', title: '系统模型测试', context: '',
     }, state.coustea)
     assert.equal(viaSaved.status, 200)
     assert.equal(viaSaved.data.markdown, '# 测试笔记')

@@ -79,7 +79,7 @@ export const api = {
       method: 'POST', body: JSON.stringify({ fileName, mimeType, data }),
     }),
 
-  generateMarkdown: (data: { apiKey?: string; model?: string; baseURL?: string; mode: 'draft' | 'continue' | 'rewrite'; prompt: string; title: string; context: string }) =>
+  generateMarkdown: (data: { apiKey?: string; model?: string; baseURL?: string; mode: 'auto' | 'rewrite'; prompt: string; title: string; context: string }) =>
     request<{ markdown: string }>('/api/ai/markdown', { method: 'POST', body: JSON.stringify(data) }),
 
   aiConfig: () => request<{ config: AiConfig }>('/api/admin/ai-config'),

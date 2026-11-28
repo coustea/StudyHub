@@ -662,6 +662,7 @@ export default function Editor() {
                   content={content}
                   textareaRef={textareaRef}
                   onApply={applyGenerated}
+                  onRestore={(value) => { setContent(value); setDirty(true) }}
                 />
               )}
 

@@ -47,27 +47,41 @@ export default function rehypeHighlightNotebook() {
       const language = languageOf(code)
       const supported = language && lowlight.registered(language) ? language : ''
 
-      if (!supported) {
+      // 没有语言标记时交给 lowlight 自动识别（highlight.js 的语法打分）：
+      // 识别出语言就用识别结果，识别不到（如纯中文说明文字）则按纯文本处理。
+      let result: ReturnType<typeof lowlight.highlight> | null = null
+      let used = supported
+      try {
+        if (supported) {
+          result = lowlight.highlight(supported, text)
+        } else {
+          const auto = lowlight.highlightAuto(text)
+          const detected = typeof auto.data?.language === 'string' ? auto.data.language : ''
+          if (detected && Number(auto.data?.relevance) > 0) {
+            result = auto
+            used = detected
+          }
+        }
+      } catch {
+        // 高亮失败时保留原始文本，不影响阅读
+      }
+
+      if (!result) {
         code.properties = { ...code.properties, className: ['hljs', 'language-plaintext'] }
         return
       }
 
-      try {
-        const result = lowlight.highlight(supported, text)
-        // lowlight 返回 root，其 children 是完整的 token 序列（可能多个 span + 文本节点）。
-        // 之前只取第一个 span 会导致代码被截断成一行。
-        const children = result.children.filter(
-          (child): child is ElementContent => child.type === 'text' || child.type === 'element',
-        )
-        if (children.length) {
-          code.children = children
-        }
-        code.properties = {
-          ...code.properties,
-          className: ['hljs', `language-${supported}`],
-        }
-      } catch {
-        // 高亮失败时保留原始文本，不影响阅读
+      // lowlight 返回 root，其 children 是完整的 token 序列（可能多个 span + 文本节点）。
+      // 之前只取第一个 span 会导致代码被截断成一行。
+      const children = result.children.filter(
+        (child): child is ElementContent => child.type === 'text' || child.type === 'element',
+      )
+      if (children.length) {
+        code.children = children
+      }
+      code.properties = {
+        ...code.properties,
+        className: ['hljs', `language-${used}`],
       }
       return undefined
     })

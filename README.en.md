@@ -29,12 +29,12 @@
 
 - **Today's Learning**: Record daily code notes by "learning day", with a check-in heatmap (last 364 days) + streak + cumulative check-ins. Start today's note in one click from the home page, or go back to past dates to make up notes.
 - **Write Markdown Online**: In-site editor with dual write / side-by-side preview modes; a toolbar inserts headings, bold, inline code, links, and quotes. `Ctrl+S` to save, with a 3-second debounced local draft so a page closed by accident can be recovered; old versions are kept on save, and you can confirm and roll back from within the editor.
-- **AI-Assisted Writing**: The editor can write, continue, or rewrite selected content according to your request. Generated results are checked first and added to the body manually. Compatible with OpenAI-protocol services such as OpenAI, iFlytek Spark, and DeepSeek.
+- **AI-Assisted Writing**: Describe your request in one sentence inside the editor — selected text is rewritten to match it, while with no selection the AI decides whether to write new content or continue the body. Results are written into the document automatically and can be undone in one click. Compatible with OpenAI-protocol services such as OpenAI, iFlytek Spark, and DeepSeek.
 - **Separated Reading and Management**: The public home page `/` only shows published projects and notes; after `coustea` logs in, the `/admin` workspace centrally manages projects, articles, and drafts.
 - **Markdown Import**: An "Import md" action in the editor reads local files into the body; projects support whole-folder import, rebuilding multi-level directories from relative paths and reading front matter `title` / `tags` / `order` / `date`. Duplicate paths are skipped automatically and online edits are not overwritten.
 - **Paste to Upload**: Screenshots can be pasted directly into the body with `Ctrl+V`, automatically uploaded as attachments, and Markdown image syntax inserted.
 - **Trash**: Deleted notes and directories go to the trash first, where they can be restored (directories are restored along with their contents) or permanently deleted. The UI can empty it in one click, and the API additionally supports `DELETE /api/trash?days=N` to clear only items older than N days.
-- **Reading Rendering**: Markdown rendering (GFM tables, task lists, code highlighting, heading anchors), SPA routing, and a single request on first load that aggregates all data.
+- **Reading Rendering**: Markdown rendering (GFM tables, task lists, code highlighting with auto-detection for unlabeled code blocks, heading anchors), SPA routing, and a single request on first load that aggregates all data.
 - **File Tree**: Both the project page and the editor can create folders / notes in place. A drag handle moves or reorders items, or use `Alt + arrow keys`; moving prevents directories from forming cycles.
 - **Tags**: Notes can carry multiple tags. The project page filters the directory tree by the project's tags, the home page aggregates tags by site-wide frequency, and clicking a tag jumps directly to full-text search.
 - **Full-Text Search**: Fuzzy matching on titles, body text, and tags. Multiple space-separated terms are combined with AND (up to 5); summaries automatically strip Markdown notation; drafts are visible only to their author.
@@ -425,7 +425,7 @@ The following common pitfalls have been handled:
 - Non-zero business codes returned by iFlytek within HTTP 200 are recognized as errors and the reason is surfaced, instead of being misjudged as "the model returned no content".
 - For thinking models (e.g. `spark-x2.6` with thinking enabled by default), when the body is empty the `reasoning_content` is read as a fallback.
 
-The settings page provides a "Test Connection" button that sends a tiny real request with the current parameters and echoes the actual request URL and a summary of any upstream error. **Generated results must be added to the body manually before saving the note. Production deployments must use HTTPS to avoid exposing keys in transit.**
+The settings page provides a "Test Connection" button that sends a tiny real request with the current parameters and echoes the actual request URL and a summary of any upstream error. **Generated results are written into the body automatically; review and save the note. Production deployments must use HTTPS to avoid exposing keys in transit.**
 
 ## Backup and Restore
 

@@ -3,14 +3,12 @@ import { Link } from 'react-router-dom'
 import { api } from '../api'
 import type { AiConfig } from '../types'
 
-type Mode = 'draft' | 'continue' | 'rewrite'
-type Selection = { start: number; end: number; source: string }
-
-export default function MarkdownAssistant({ title, content, textareaRef, onApply }: {
+export default function MarkdownAssistant({ title, content, textareaRef, onApply, onRestore }: {
   title: string
   content: string
   textareaRef: { current: HTMLTextAreaElement | null }
   onApply: (markdown: string, range?: { start: number; end: number }) => void
+  onRestore: (content: string) => void
 }) {
   const id = useId()
   const [saved, setSaved] = useState<AiConfig | null>(null)
@@ -18,13 +16,11 @@ export default function MarkdownAssistant({ title, content, textareaRef, onApply
   const [apiKey, setApiKey] = useState('')
   const [model, setModel] = useState('')
   const [baseURL, setBaseURL] = useState('')
-  const [mode, setMode] = useState<Mode>('draft')
   const [prompt, setPrompt] = useState('')
-  const [output, setOutput] = useState('')
-  const [selection, setSelection] = useState<Selection | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
+  const [undoContent, setUndoContent] = useState<string | null>(null)
 
   useEffect(() => {
     api.aiConfig().then(({ config }) => setSaved(config)).catch(() => {})
@@ -37,13 +33,11 @@ export default function MarkdownAssistant({ title, content, textareaRef, onApply
     event.preventDefault()
     if (busy) return
     const area = textareaRef.current
+    const live = area?.value ?? content
     const start = area?.selectionStart ?? 0
     const end = area?.selectionEnd ?? 0
-    const selected = content.slice(start, end)
-    if (mode === 'rewrite' && !selected.trim()) {
-      setError('请先在正文中选中需要改写的内容')
-      return
-    }
+    const selected = live.slice(start, end)
+    const rewrite = Boolean(selected.trim())
     setBusy(true)
     setError('')
     setNotice('')
@@ -52,13 +46,19 @@ export default function MarkdownAssistant({ title, content, textareaRef, onApply
         apiKey: apiKey.trim() || undefined,
         model: model.trim() || undefined,
         baseURL: baseURL.trim() || undefined,
-        mode,
+        mode: rewrite ? 'rewrite' : 'auto',
         prompt: prompt.trim(),
         title,
-        context: mode === 'rewrite' ? selected : mode === 'continue' ? content.slice(-12000) : '',
+        context: rewrite ? selected : live.slice(-12000),
       })
-      setOutput(result.markdown)
-      setSelection(mode === 'rewrite' ? { start, end, source: content } : null)
+      if ((area?.value ?? content) !== live) {
+        setError('生成期间正文已修改，请重新生成')
+        return
+      }
+      onApply(result.markdown, rewrite ? { start, end } : undefined)
+      setUndoContent(live)
+      setNotice('已按需求写入正文，检查后记得保存笔记。')
+      setPrompt('')
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : '生成失败，请稍后重试')
     } finally {
@@ -66,22 +66,17 @@ export default function MarkdownAssistant({ title, content, textareaRef, onApply
     }
   }
 
-  const apply = () => {
-    if (selection && content !== selection.source) {
-      setError('正文已变化，请重新生成改写结果')
-      return
-    }
-    onApply(output, selection || undefined)
-    setOutput('')
-    setSelection(null)
-    setError('')
-    setNotice('已加入正文，检查后记得保存笔记。')
+  const undo = () => {
+    if (undoContent === null) return
+    onRestore(undoContent)
+    setUndoContent(null)
+    setNotice('已撤销本次 AI 写入。')
   }
 
   return (
     <details className="ai-assistant">
       <summary>AI 辅助写作{hasSystemConfig ? `（${saved?.model}）` : ''}</summary>
-      <form action="/api/ai/markdown" method="post" onSubmit={generate} aria-label="AI 辅助写作">
+      <form onSubmit={generate} aria-label="AI 辅助写作">
         <div className="ai-config-bar">
           {hasSystemConfig ? (
             <>
@@ -122,32 +117,23 @@ export default function MarkdownAssistant({ title, content, textareaRef, onApply
               </div>
             </>
           )}
-          <div className="ai-field">
-            <label htmlFor={`${id}-mode`}>写作方式</label>
-            <select id={`${id}-mode`} name="mode" className="select" value={mode} onChange={(e) => setMode(e.target.value as Mode)}>
-              <option value="draft">写一段新内容</option>
-              <option value="continue">接着现有正文续写</option>
-              <option value="rewrite">改写选中的正文</option>
-            </select>
-          </div>
           <div className="ai-field ai-prompt">
-            <label htmlFor={`${id}-prompt`}>写作要求</label>
+            <label htmlFor={`${id}-prompt`}>你的需求</label>
             <textarea id={`${id}-prompt`} name="prompt" className="textarea" value={prompt} onChange={(e) => setPrompt(e.target.value)}
-              placeholder="例如：用 Go 的代码示例解释 context 取消机制" maxLength={2000} required rows={3} />
+              placeholder="例如：把这段改得更简洁 / 补充一个 Go context 的代码示例 / 写一段今天学习协程的心得" maxLength={2000} required rows={3} />
+            <span className="hint">选中正文后按需求修改选中部分；未选中则按需求写入新内容或续写。生成后会直接写入正文，可一键撤销。</span>
           </div>
         </div>
-        <button type="submit" className="btn btn-primary" disabled={busy}>{busy ? '生成中…' : '生成 Markdown'}</button>
+        <button type="submit" className="btn btn-primary" disabled={busy}>{busy ? '正在写入正文…' : '按需求写入正文'}</button>
       </form>
       {error && <p className="ai-message ai-error" role="alert">{error}</p>}
-      {notice && <p className="ai-message" role="status">{notice}</p>}
-      {output && (
-        <div className="ai-output">
-          <label htmlFor={`${id}-output`}>生成结果</label>
-          <textarea id={`${id}-output`} className="textarea" value={output} readOnly rows={10} />
-          <button type="button" className="btn btn-primary" onClick={apply} disabled={busy}>
-            {selection ? '替换选中内容' : '追加到正文'}
-          </button>
-        </div>
+      {notice && (
+        <p className="ai-message" role="status">
+          {notice}
+          {undoContent !== null && (
+            <button type="button" className="link-btn" style={{ marginLeft: 10 }} onClick={undo}>撤销本次写入</button>
+          )}
+        </p>
       )}
     </details>
   )

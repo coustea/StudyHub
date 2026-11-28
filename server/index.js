@@ -657,7 +657,7 @@ app.post('/api/ai/markdown', requireCoustea, aiLimiter, async (req, res) => {
       typeof prompt !== 'string' || !prompt.trim() || prompt.length > 2000 ||
       typeof title !== 'string' || title.length > 160 ||
       typeof context !== 'string' || context.length > 12000 ||
-      !['draft', 'continue', 'rewrite'].includes(mode)) {
+      !['auto', 'rewrite'].includes(mode)) {
     return res.status(400).json({ error: '请检查 API Key、模型、写作要求和正文长度' })
   }
 
@@ -665,9 +665,10 @@ app.post('/api/ai/markdown', requireCoustea, aiLimiter, async (req, res) => {
   if (!checkedUrl.ok) return res.status(400).json({ error: checkedUrl.error })
   const endpoint = checkedUrl.endpoint
 
-  const task = mode === 'draft' ? '根据主题和要求撰写一段新笔记' :
-    mode === 'continue' ? '接着已有正文续写，不要重复已有内容' :
-      '改写选中的正文，保留原意并满足要求'
+  // rewrite 携带的是用户选中的正文（按需求修改）；auto 携带的是正文尾部，由模型自行判断新写还是续写
+  const task = mode === 'rewrite'
+    ? '按写作要求修改用户选中的正文，保留原意与 Markdown 结构，只返回修改后的完整内容'
+    : '根据写作要求，结合已有正文判断：需求是全新主题就撰写新内容，是接着往下写就自然续写，不要重复已有内容'
   const input = `标题：${title.trim() || '未命名笔记'}\n任务：${task}\n写作要求：${prompt.trim()}${context ? `\n已有内容：\n${context}` : ''}`
 
   try {
