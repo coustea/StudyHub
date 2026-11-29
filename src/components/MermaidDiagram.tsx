@@ -1,5 +1,6 @@
 import { useEffect, useId, useState } from 'react'
 import { useTheme } from '../theme'
+import { mermaidConfig } from '../lib/mermaidTheme'
 import Icon from './Icon'
 
 let renderSeq = 0
@@ -16,13 +17,7 @@ export default function MermaidDiagram({ source }: { source: string }) {
       try {
         // mermaid 体积较大，只在页面真的出现图表时按需加载，不拖慢首屏
         const mermaid = (await import('mermaid')).default
-        mermaid.initialize({
-          startOnLoad: false,
-          securityLevel: 'strict',
-          theme: resolved === 'dark' ? 'dark' : 'default',
-          // SVG 内联样式不解析 CSS 变量，这里用与 --sans 一致的字体栈
-          fontFamily: '"Geist Variable", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", system-ui, sans-serif',
-        })
+        mermaid.initialize(mermaidConfig(resolved === 'dark'))
         renderSeq += 1
         const id = `mermaid-${reactId.replace(/[^a-zA-Z0-9]/g, '')}-${renderSeq}`
         const result = await mermaid.render(id, source)
