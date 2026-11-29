@@ -1,5 +1,6 @@
 import { isValidElement, useRef, useState, type ComponentProps, type ReactNode } from 'react'
 import Icon from './Icon'
+import MermaidDiagram from './MermaidDiagram'
 
 function detectLanguage(children: ReactNode): string {
   const child = Array.isArray(children) ? children[0] : children
@@ -9,10 +10,22 @@ function detectLanguage(children: ReactNode): string {
   return match ? match[1] : ''
 }
 
+function textOf(node: ReactNode): string {
+  if (node === null || node === undefined || typeof node === 'boolean') return ''
+  if (typeof node === 'string' || typeof node === 'number') return String(node)
+  if (Array.isArray(node)) return node.map(textOf).join('')
+  if (isValidElement(node)) return textOf((node.props as { children?: ReactNode }).children)
+  return ''
+}
+
 export default function CodeBlock({ children }: ComponentProps<'pre'>) {
   const preRef = useRef<HTMLPreElement>(null)
   const [copied, setCopied] = useState(false)
   const language = detectLanguage(children)
+
+  if (language === 'mermaid') {
+    return <MermaidDiagram source={textOf(children).replace(/\n$/, '')} />
+  }
 
   const copy = async () => {
     const text = (preRef.current?.innerText || '').replace(/\n$/, '')

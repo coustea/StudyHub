@@ -45,6 +45,8 @@ export default function rehypeHighlightNotebook() {
       if (!text.trim()) return
 
       const language = languageOf(code)
+      // mermaid 图表交给前端组件渲染，不做代码高亮
+      if (language === 'mermaid') return
       const supported = language && lowlight.registered(language) ? language : ''
 
       // 没有语言标记时交给 lowlight 自动识别（highlight.js 的语法打分）：

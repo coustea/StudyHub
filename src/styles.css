@@ -2123,6 +2123,41 @@ hr { border: 0; border-top: 1px solid var(--rule); margin: 0; }
 .hljs-emphasis { font-style: italic; }
 .hljs-strong { font-weight: 600; }
 
+/* Mermaid 图表：浅色主题用浅底，深色主题沿用代码块的深底 */
+.mermaid-diagram {
+  margin: 1.8em 0;
+  padding: 18px;
+  border: 1px solid var(--rule);
+  border-radius: var(--r-2);
+  background: var(--surface);
+  overflow-x: auto;
+  text-align: center;
+}
+[data-theme="dark"] .mermaid-diagram {
+  background: var(--code-bg);
+  border-color: var(--code-border);
+}
+.mermaid-diagram svg { max-width: 100%; height: auto; }
+.mermaid-loading { color: var(--ink-3); font-size: 13px; }
+.mermaid-diagram .mermaid-error {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 10px;
+  color: var(--danger);
+  font-size: 13px;
+  text-align: left;
+}
+.mermaid-diagram pre {
+  margin: 0;
+  padding: 14px 16px;
+  text-align: left;
+  background: var(--code-bg);
+  border-radius: var(--r-1);
+  overflow-x: auto;
+}
+.mermaid-diagram pre code { font-family: var(--mono); font-size: 13px; color: var(--code-ink); }
+
 /* 上一篇 / 下一篇 */
 .article-nav {
   display: grid;

@@ -36,6 +36,7 @@
     "highlight.js": "^11.10.0",
     "jsonwebtoken": "^9.0.2",
     "lowlight": "^3.1.0",
+    "mermaid": "^12.4.0",
     "openai": "^7.64.0",
     "radix-ui": "^1.8.1",
     "react": "^18.3.1",
